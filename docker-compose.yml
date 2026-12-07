@@ -1,0 +1,97 @@
+name: localmate
+
+services:
+  redis:
+    image: redis:7
+    container_name: localmate-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  pgvector:
+    image: pgvector/pgvector:pg17
+    container_name: localmate-pgvector
+    environment:
+      POSTGRES_DB: localmate_vector
+      POSTGRES_USER: localmate
+      POSTGRES_PASSWORD: ${LOCALMATE_PG_PASSWORD:-localmate_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
+      - ./docker/pgvector/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U localmate -d localmate_vector"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: .
+    container_name: localmate-backend
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      LOCALMATE_DB_URL: ${LOCALMATE_DB_URL:-jdbc:mysql://host.docker.internal:3306/localmate?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+      LOCALMATE_DB_USERNAME: ${LOCALMATE_DB_USERNAME:-root}
+      LOCALMATE_DB_PASSWORD: ${LOCALMATE_DB_PASSWORD}
+      LOCALMATE_REDIS_HOST: redis
+      LOCALMATE_REDIS_PORT: 6379
+      LOCALMATE_REDIS_DATABASE: ${LOCALMATE_REDIS_DATABASE:-1}
+      LOCALMATE_RAG_STORE: ${LOCALMATE_RAG_STORE:-pgvector}
+      LOCALMATE_PG_URL: jdbc:postgresql://pgvector:5432/localmate_vector
+      LOCALMATE_PG_USERNAME: localmate
+      LOCALMATE_PG_PASSWORD: ${LOCALMATE_PG_PASSWORD:-localmate_dev_password}
+      LOCALMATE_UPLOAD_DIR: /app/uploads/
+      APP_DEMO_ECHO_CODE: ${LOCALMATE_DEMO_ECHO_CODE:-true}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./frontend/html/static/imgs:/app/uploads
+    depends_on:
+      redis:
+        condition: service_healthy
+      pgvector:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8081/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  frontend:
+    build: ./frontend
+    container_name: localmate-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./frontend/html/static/imgs:/usr/share/nginx/html/static/imgs:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  redis_data:
+  pgvector_data:

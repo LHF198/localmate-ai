@@ -1,0 +1,75 @@
+# ==================== 构建产物 ====================
+target/
+build/
+dist/
+*.jar
+*.war
+*.class
+
+# ==================== Redis 持久化文件 ====================
+dump.rdb
+
+# ==================== 日志与运行临时文件 ====================
+logs/
+*.log
+backend*.log
+smoke_run*.log
+mvn_run*.log
+frontend/logs/
+frontend/temp/
+
+# ==================== 前端 ====================
+frontend/node_modules/
+frontend/html/dist/
+frontend/.env.local
+
+# ==================== 数据产物 ====================
+data/redis/
+# RAG 向量快照（运行时产物，机器生成，不入库；redis 模式下存 Redis 无需此文件）
+data/ai-vector-store.json
+
+# ==================== 系统文件 ====================
+.DS_Store
+
+# ==================== IDE ====================
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# ==================== 测试截图/测试产物 ====================
+/*.png
+verify-*.png
+map_page_*.png
+icon_check_*.png
+test_upload.png
+blog1.json
+blogc1.json
+icon_backup/
+
+# ==================== 备份文件 ====================
+*.exe.bak
+frontend/backup-pre-upgrade/
+
+# ==================== Agent 资产 ====================
+# 入库：.agents/（rules/ docs/）— 项目级 Agent 规范与文档
+# 忽略：各工具本地生成的临时产物
+.agents/better-harness/
+.agents/repowiki/
+.playwright-cli/
+output/playwright/
+
+# 本地共存配置（macOS 与苍穹外卖 nginx 并存时使用，不提交）
+frontend/conf/nginx.local.conf
+
+# Local environment secrets (use .env.example as template)
+.env
+
+# ==================== 个人学习/求职文档（本地保留，不入库） ====================
+docs/学习指南.md
+docs/plans/
+docs/career/

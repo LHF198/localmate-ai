@@ -1,0 +1,438 @@
+/* ============================================================
+   BlogDetail 作用域收窄版（原 blog-detail.css 改写）
+   - 原文件含 .header/.basic/.logout-btn 等全局选择器，与 SPA 冲突
+   - 全部类加 .blog-detail-page 前缀，仅笔记详情页生效
+   - 头部/作者栏复用全局 .header/.basic/.logout-btn（info.css/shop-list.css）
+   ============================================================ */
+
+/* 图片轮播容器（触摸滑动）
+   高度由 JS 按当前图自然比例自适应（见 BlogDetail.vue 的 applySwiperHeight），
+   380px 仅为图片加载前的初始值；transition 让切图时高度平滑过渡 */
+.blog-detail-page .blog-info-box {
+  position: relative;
+  overflow: hidden;
+  height: 380px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--surface-inset);
+  border-radius: var(--radius-lg);
+  transition: height 0.3s ease;
+}
+
+.blog-detail-page .blog-info-box.indicator {
+  position: absolute;
+  right: 3vw;
+  bottom: 3vw;
+  width: 10vw;
+  height: 10vw;
+  line-height: 10vw;
+  border-radius: 5vw;
+  text-align: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: var(--text-on-dark);
+  font-size: 14px;
+}
+
+.blog-detail-page .swiper-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.blog-detail-page .swiper-item img {
+  width: 100%;
+  height: 100%;
+  /* contain：高度被 75vh 限幅等情况下也不裁剪，图片尽量完整展示 */
+  object-fit: contain;
+}
+
+/* header 中间的笔记标题：单行省略
+   旧实现用 position:absolute + max-width:55vw，长标题会从中心向两侧扩展，
+   视觉上与左侧返回键重叠（绝对定位脱离文档流）。
+   改用 flex 布局让标题自动填充中间区域，确保不遮挡两侧按钮 */
+.blog-detail-page .header {
+  /* 覆盖全局 .header 的 justify-content: space-between，
+     改为三段式 flex 布局：返回键 | 标题(自适应) | 删除/分享 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.blog-detail-page .header-back-btn {
+  /* 覆盖全局 .header-back-btn 的 width:10%，改为固定宽度 */
+  width: auto;
+  min-width: 44px;
+  flex-shrink: 0;
+}
+
+.blog-detail-page .header-title {
+  /* 不再绝对定位，改为 flex 中间自适应区域 */
+  position: static;
+  transform: none;
+  left: auto;
+  top: auto;
+  flex: 1;
+  min-width: 0; /* 允许收缩到内容以下以触发 text-overflow */
+  margin: 0 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: none; /* 移除旧的 55vw 限制 */
+}
+
+/* 正文区笔记标题 */
+.blog-detail-page .blog-detail-title {
+  padding: 12px 16px 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-strong);
+  word-break: break-word;
+}
+
+/* 作者栏右侧时间样式 */
+.blog-detail-page .basic-info .time {
+  display: inline-block;
+  padding: 0 10px;
+  margin: 5px 0 10px;
+  border-radius: 2px;
+  opacity: 0.4;
+}
+
+/* 作者栏：修复百分比宽度导致的对齐问题 */
+.blog-detail-page .basic {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+.blog-detail-page .basic-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+
+.blog-detail-page .basic-icon img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.blog-detail-page .basic-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.blog-detail-page .basic-info .name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+/* 关联店铺卡片 */
+.blog-detail-page .shop-basic {
+  margin: 15px 16px;
+  width: auto;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+.blog-detail-page .shop-icon {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.blog-detail-page .shop-icon img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.blog-detail-page .shop-avg {
+  opacity: 0.4;
+}
+
+/* 点赞区 */
+.blog-detail-page .zan-box {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.blog-detail-page .zan-list {
+  display: flex;
+  align-items: center;
+}
+
+.blog-detail-page .user-icon-mini {
+  margin-left: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  padding: 1px;
+  background-color: var(--surface-3);
+  box-shadow: var(--shadow-1);
+}
+
+.blog-detail-page .user-icon-mini img {
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+}
+
+/* 笔记正文 */
+.blog-detail-page .blog-text {
+  padding: 5px 16px 10px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-strong);
+  word-break: break-word;
+  /* 插值渲染后保留用户输入换行（替代原 v-html 的文本直出） */
+  white-space: pre-wrap;
+}
+
+.blog-detail-page .blog-text img {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+/* 分割线 */
+.blog-detail-page .blog-divider {
+  height: 1px;
+  margin: var(--space-3) var(--space-6);
+  background-color: var(--divider);
+}
+
+/* 评论区 */
+.blog-detail-page .blog-comments {
+  padding: 10px;
+}
+
+.blog-detail-page .comments-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.blog-detail-page .comments-head span {
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--text-muted);
+}
+
+.blog-detail-page .comment-list {
+  margin-top: 15px;
+}
+
+.blog-detail-page .comment-box {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.blog-detail-page .comment-icon {
+  width: 55px;
+  flex-shrink: 0;
+}
+
+.blog-detail-page .comment-icon img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.blog-detail-page .comment-info {
+  width: 80%;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.blog-detail-page .comment-user {
+  font-size: 14px;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.blog-detail-page .comment-user span {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background-color: var(--brand-weak);
+  color: var(--brand-strong);
+}
+
+.blog-detail-page .comment-images {
+  display: flex;
+  width: 100%;
+  overflow-x: scroll;
+  padding: 10px 0;
+}
+
+.blog-detail-page .comment-images img {
+  height: 94px;
+  width: 92px;
+  border-radius: 5px;
+  margin-right: 5px;
+}
+
+/* 头部右侧删除按钮（仅作者可见） */
+.blog-detail-page .header-delete {
+  font-size: 13px;
+  color: var(--brand);
+  border: 1px solid var(--brand);
+  border-radius: var(--radius-md);
+  padding: 3px 12px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+/* 作者栏关注按钮列 */
+.blog-detail-page .basic-follow-col {
+  flex-shrink: 0;
+}
+
+.blog-detail-page .basic-follow-col .logout-btn {
+  width: auto;
+  padding: 4px 14px;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* 底部栏：点赞 + 评论输入
+ * 底栏已 Teleport 到 body（避开 #app backdrop-filter 对 fixed 的包含块影响），
+ * 选择器不再依赖 .blog-detail-page 前缀，宽度对齐 #app 手机卡片 */
+.blog-detail-foot {
+  max-width: 480px;
+  width: calc(100% - 24px);
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.08);
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  z-index: 600;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* 点赞区 */
+.blog-detail-foot .foot-like {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 20px;
+  transition: background 0.2s ease, transform 0.15s ease;
+  user-select: none;
+}
+.blog-detail-foot .foot-like:hover {
+  background: rgba(217, 83, 79, 0.08);
+}
+.blog-detail-foot .foot-like:active {
+  transform: scale(0.95);
+}
+.blog-detail-foot .like-icon {
+  transition: transform 0.2s ease;
+}
+.blog-detail-foot .foot-like:active .like-icon {
+  transform: scale(1.2);
+}
+.blog-detail-foot .like-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+  min-width: 16px;
+  text-align: center;
+  transition: color 0.2s ease;
+}
+.blog-detail-foot .like-count.liked {
+  color: var(--brand);
+}
+
+/* 评论输入区 */
+.blog-detail-foot .comment-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: var(--radius-xl);
+  padding: 4px 6px 4px 14px;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.blog-detail-foot .comment-bar:focus-within {
+  background: rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 0 0 1.5px rgba(217, 83, 79, 0.25);
+}
+.blog-detail-foot .comment-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text-strong);
+  line-height: 28px;
+  min-width: 0;
+}
+.blog-detail-foot .comment-input::placeholder {
+  color: rgba(0, 0, 0, 0.35);
+}
+
+/* 发送按钮 */
+.blog-detail-foot .send-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.12);
+  color: var(--text-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+.blog-detail-foot .send-btn:hover {
+  background: rgba(0, 0, 0, 0.18);
+}
+.blog-detail-foot .send-btn:active {
+  transform: scale(0.9);
+}
+.blog-detail-foot .send-btn.active {
+  background: var(--brand);
+  box-shadow: 0 2px 8px rgba(217, 83, 79, 0.35);
+}
+.blog-detail-foot .send-btn.active:hover {
+  background: var(--brand-strong);
+}
+.blog-detail-foot .send-btn svg {
+  transform: rotate(-45deg) translateX(1px);
+}

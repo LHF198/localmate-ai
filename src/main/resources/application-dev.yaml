@@ -1,0 +1,37 @@
+# ============ 开发环境（默认 profile，本地开箱即用） ============
+# 数据库/Redis 均指向本机；AI 密钥通过环境变量注入（优先 AI_API_KEY，兼容 API_KEY）
+app:
+  ai:
+    rag:
+      pgvector:
+        password: ${LOCALMATE_PG_PASSWORD:localmate_dev_password}
+  demo:
+    # 演示环境无短信通道：验证码回显给前端展示（生产 profile 未配置该开关，默认不回显）
+    echo-code: true
+spring:
+  # 业务库 localmate（供业务接口 + AI 工具调用），请按本机实际账号修改
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/localmate?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${LOCALMATE_DB_PASSWORD:1234}
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      # password: 123456
+      # 与共享 Redis 的其他项目隔离，避免 DB 0 中的 key 冲突
+      database: ${LOCALMATE_REDIS_DATABASE:1}
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 10
+          min-idle: 1
+          time-between-eviction-runs: 10s
+
+logging:
+  level:
+    com.localmate: debug
+    com.localmate.ai: info
+  pattern:
+    dateformat: mm:ss.SSS

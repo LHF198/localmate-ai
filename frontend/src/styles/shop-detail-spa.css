@@ -1,0 +1,563 @@
+/* ============================================================
+   ShopDetail 作用域收窄版（原 shop-detail.css 改写）
+   - 原文件含 body/#app/.header/.el-rate 等全局选择器，与 SPA 冲突
+   - 全部类加 .shop-detail-page 前缀，仅店铺详情页生效
+   - 头部复用全局 .header（shop-list.css/info.css），故卡片不再为 fixed 头部留 70px 顶距
+   ============================================================ */
+
+/* 主内容卡片 */
+.shop-detail-page {
+  /* 显式撑满 #app 内容区，确保内部卡片 margin:auto 的居中参照正确 */
+  width: 100%;
+}
+
+.shop-detail-page .shop-info-box,
+.shop-detail-page .shop-voucher,
+.shop-detail-page .shop-comments {
+  background: var(--surface-3);
+  -webkit-backdrop-filter: var(--blur-segment);
+  backdrop-filter: var(--blur-segment);
+  border: 1px solid var(--border-3);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3), var(--sheen);
+  margin: var(--space-5) auto;
+  max-width: 680px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-6);
+  overflow: hidden;
+  transition: transform var(--dur-slow) var(--ease), box-shadow var(--dur-slow) var(--ease);
+}
+
+.shop-detail-page .shop-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 var(--space-4) 0;
+  color: var(--text-strong);
+  letter-spacing: -0.3px;
+}
+
+/* 商店评分区域 */
+.shop-detail-page .shop-rate {
+  margin: var(--space-4) 0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--space-4);
+  height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-detail-page .shop-rate .el-rate {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+}
+
+/* el-rate 内部星星与分数文字对齐 */
+.shop-detail-page .shop-rate .el-rate__text {
+  margin-left: 6px;
+  font-size: 14px;
+  color: var(--brand);
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.shop-detail-page .shop-rate > span {
+  font-size: 14px;
+  color: var(--text-weak);
+  white-space: nowrap;
+  line-height: 28px;
+}
+
+.shop-detail-page .shop-rate-info {
+  margin: 10px 0 14px 0; /* 增加间距，改善可读性 */
+  color: var(--text-weak); /* 使用设计变量替代硬编码 */
+  font-size: 13px;
+}
+
+/* 商店排名区域 */
+.shop-detail-page .shop-rank {
+  margin: var(--space-5) 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: var(--brand-weak);
+  border: 1px solid var(--brand-border);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  gap: var(--space-3);
+}
+
+.shop-detail-page .shop-rank span {
+  color: var(--brand-strong);
+  font-size: 12px;
+  background: var(--surface-3);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-sm);
+  height: 24px;
+  line-height: 24px;
+  padding: 0 var(--space-4);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.shop-detail-page .shop-rank div {
+  color: var(--text-strong);
+  font-size: 13px;
+  flex: 1;
+  text-align: left;
+  font-weight: 500;
+}
+
+/* 商店图片容器（横向滚动） */
+.shop-detail-page .shop-images {
+  display: flex;
+  overflow-x: auto;
+  padding: var(--space-5) 0;
+  gap: var(--space-4);
+  scrollbar-width: thin;
+  scrollbar-color: var(--divider) transparent;
+}
+
+.shop-detail-page .shop-images::-webkit-scrollbar {
+  height: 6px;
+}
+
+.shop-detail-page .shop-images::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.shop-detail-page .shop-images::-webkit-scrollbar-thumb {
+  background: var(--divider);
+  border-radius: 3px;
+}
+
+.shop-detail-page .shop-images .shop-thumb-img,
+.shop-detail-page .shop-images img {
+  height: 100px;
+  width: 140px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-2);
+  box-shadow: var(--shadow-1);
+  object-fit: cover;
+  cursor: zoom-in;
+}
+
+/* 商店地址 */
+.shop-detail-page .shop-address {
+  font-size: 13px;
+  color: var(--text-weak); /* 使用设计变量 */
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 12px 0; /* 增加垂直间距 */
+  gap: 8px;
+  border-top: 1px solid var(--divider); /* 使用设计变量 */
+  margin-top: 12px;
+}
+
+.shop-detail-page .shop-address > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.shop-detail-page .shop-address > span {
+  line-height: 20px;
+}
+
+/* 商店服务标签区 */
+.shop-detail-page .shop-service {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.shop-detail-page .shop-service-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  color: var(--text-weak);
+  font-size: 11px;
+}
+
+/* 营业时间 */
+.shop-detail-page .shop-open-time {
+  display: flex;
+  align-items: center;
+  padding: var(--space-4) 0;
+  font-size: 13px;
+  border-top: 1px solid var(--divider);
+  margin-top: var(--space-3);
+  gap: var(--space-3);
+  height: 40px;
+}
+
+.shop-detail-page .shop-open-time > span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.shop-detail-page .shop-open-time > div {
+  color: var(--text-strong);
+  line-height: 20px;
+}
+
+/* 右侧箭头 */
+.shop-detail-page .line-right {
+  flex: 1;
+  color: var(--text-weak);
+  font-size: 13px;
+  text-align: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  cursor: pointer;
+  line-height: 20px;
+}
+
+/* 代金券标题区域 */
+.shop-detail-page .voucher-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--divider);
+}
+
+.shop-detail-page .voucher-title-text {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--text-strong);
+}
+
+.shop-detail-page .voucher-icon {
+  display: inline-block;
+  line-height: 18px;
+  background: var(--brand);
+  color: var(--brand-on);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 12px;
+  box-shadow: var(--shadow-brand);
+}
+
+/* 代金券盒子 */
+.shop-detail-page .voucher-box {
+  background: var(--surface-2);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-5);
+  margin: var(--space-4) 0;
+  box-shadow: var(--shadow-1);
+}
+
+/* 代金券圆形装饰 */
+.shop-detail-page .voucher-circle {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  height: 90px;
+  gap: var(--space-3);
+}
+
+.shop-detail-page .voucher-b {
+  height: 10px;
+  width: 10px;
+  background: var(--surface-3);
+  border: 2px solid var(--brand-border);
+  border-radius: 50%;
+  box-shadow: var(--shadow-1);
+}
+
+.shop-detail-page .voucher-left {
+  flex: 1;
+  margin-left: var(--space-6);
+}
+
+.shop-detail-page .voucher-right {
+  margin-right: var(--space-3);
+}
+
+.shop-detail-page .voucher-title,
+.shop-detail-page .voucher-subtitle,
+.shop-detail-page .voucher-price {
+  padding: var(--space-1) 0;
+}
+
+.shop-detail-page .voucher-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text-strong);
+}
+
+.shop-detail-page .voucher-subtitle {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.shop-detail-page .voucher-price {
+  color: var(--brand-strong);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-detail-page .voucher-price div {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.shop-detail-page .voucher-price span {
+  font-size: 11px;
+  padding: 2px 6px;
+  background: var(--brand-weak);
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  color: var(--brand-strong);
+}
+
+/* 代金券按钮 */
+.shop-detail-page .voucher-btn {
+  background: var(--brand);
+  color: var(--brand-on);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 34px;
+  min-width: 72px;
+  text-align: center;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-brand);
+  cursor: pointer;
+  border: none;
+  padding: 0 14px;
+  transition: transform var(--dur-fast) ease, background var(--dur-base) ease;
+}
+
+.shop-detail-page .voucher-btn:hover:not(.disable-btn) {
+  background: var(--brand-strong);
+}
+
+.shop-detail-page .voucher-btn--secondary {
+  background: var(--surface-3);
+  color: var(--brand-strong);
+  border: 1px solid var(--brand-border);
+  box-shadow: var(--shadow-1);
+}
+
+.shop-detail-page .voucher-btn--secondary:hover {
+  background: var(--brand-weak);
+}
+
+/* 秒杀盒子 */
+.shop-detail-page .seckill-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12px;
+  gap: var(--space-2);
+}
+
+.shop-detail-page .seckill-box div {
+  font-size: 12px;
+}
+
+/* 禁用按钮 */
+.shop-detail-page .disable-btn {
+  background: var(--surface-inset);
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.shop-detail-page .seckill-time {
+  color: var(--danger);
+  font-weight: 500;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-detail-page .seckill-stock {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-detail-page .seckill-stock span {
+  background: var(--brand-weak);
+  color: var(--brand-strong);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+/* 评论区头部 */
+.shop-detail-page .comments-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-strong);
+  margin-bottom: var(--space-4);
+}
+
+.shop-detail-page .comments-head span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* 评论标签容器 */
+.shop-detail-page .comment-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+}
+
+.shop-detail-page .comment-tags div {
+  border: 1px solid var(--border-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  text-align: center;
+  color: var(--text-weak);
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* 评论列表 */
+.shop-detail-page .comment-list {
+  margin-top: var(--space-6);
+}
+
+.shop-detail-page .comment-box {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--divider);
+  width: 100%;
+}
+
+.shop-detail-page .comment-box:last-of-type {
+  border-bottom: none;
+}
+
+.shop-detail-page .comment-icon {
+  flex-shrink: 0;
+  width: 42px;
+}
+
+.shop-detail-page .comment-icon img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border-2);
+  box-shadow: var(--shadow-1);
+}
+
+.shop-detail-page .comment-info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.shop-detail-page .comment-user {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.shop-detail-page .comment-user span {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-weak);
+  color: var(--brand-strong);
+  font-weight: 600;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.shop-detail-page .comment-rate {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) 0;
+  font-size: 13px;
+  color: var(--text-weak);
+}
+
+.shop-detail-page .comment-text {
+  padding: var(--space-3) 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-strong);
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.shop-detail-page .comment-images {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding: var(--space-4) 0;
+}
+
+.shop-detail-page .comment-images img {
+  height: 90px;
+  width: 90px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-2);
+}
+
+/* 评论统计信息 */
+.shop-detail-page .comment-stats {
+  display: flex;
+  gap: var(--space-6);
+  padding-top: var(--space-3);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 底部版权信息 */
+.shop-detail-page .copyright {
+  color: var(--text-muted);
+  margin: 20px auto 30px auto;
+  text-align: center;
+  font-size: 12px;
+  max-width: 680px;
+  padding: 0 20px;
+}

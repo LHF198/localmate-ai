@@ -1,0 +1,85 @@
+# ============ 公共配置（跨环境共享） ============
+# 环境隔离：默认激活 dev（本地开箱即用），生产环境启动时显式指定
+#   --spring.profiles.active=prod
+# 环境变量注入要求（均通过 Windows 用户级环境变量注入，setx 后需重启终端/IDE）：
+#   AI_API_KEY / API_KEY  AI 模型服务密钥（优先 AI_API_KEY，兼容通用 API_KEY；
+#                         未设置时应用以降级模式启动，AI 问答接口返回配置提示）
+server:
+  # 本机与苍穹项目共存时可通过 SERVER_PORT=8083 覆盖
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: localmate-backend
+  profiles:
+    default: dev
+  jackson:
+    default-property-inclusion: non_null # JSON处理时忽略非空字段
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 60MB
+  ai:
+    # 指定使用 OpenAI 协议兼容的 ChatModel（starter 为 spring-ai-starter-model-openai）
+    model:
+      chat: openai
+    openai:
+      # ============ 模型服务配置 ============
+      # 默认：阿里云百炼 DashScope（兼容 OpenAI 协议），对话 + 知识库嵌入一体
+      # 注册地址：https://bailian.console.aliyun.com
+      # 密钥通过环境变量注入：优先 AI_API_KEY，其次兼容通用 API_KEY（部分 macOS 环境只导出 API_KEY），
+      # 禁止在配置文件中明文写入
+      # 未设置时由 AiFallbackEnvironmentPostProcessor 禁用 OpenAI 自动配置（对空 key 强校验），
+      # 应用降级启动，AI 问答接口返回"未配置"提示
+      api-key: ${AI_API_KEY:${API_KEY:}}
+      # 注意：Spring AI 2.0 改用官方 openai-java SDK，base-url 按原样使用（不再自动拼接 /v1），
+      # 因此必须包含 /v1 后缀，否则请求 /compatible-mode/chat/completions 导致 404
+      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      chat:
+        model: qwen-flash
+        temperature: 0.7
+      embedding:
+        model: text-embedding-v4
+        dimensions: 1024
+      # ---------- 备选一：DeepSeek 对话 + DashScope 嵌入（聊天用 DeepSeek，知识库嵌入仍需 DashScope） ----------
+      # api-key: ${AI_API_KEY:sk-xxxx}
+      # base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      # chat:
+      #   model: ${AI_CHAT_MODEL:deepseek-chat}
+      # embedding:
+      #   base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      #   api-key: ${AI_EMBEDDING_API_KEY:sk-xxxx}
+      #   model: ${AI_EMBEDDING_MODEL:text-embedding-v4}
+
+mybatis-plus:
+  type-aliases-package: com.localmate.entity # 别名扫描包
+
+app:
+  # 图片上传目录：默认相对项目根（frontend/html/static/imgs/），nginx 已通过
+  # location /imgs/ alias 直连该目录（见 frontend/conf/nginx.conf），新上传图片立即可见；
+  # 注意：相对路径按 JVM 工作目录解析（start_backend.ps1 / restart_backend.ps1 均以项目根启动），
+  # 生产环境建议用环境变量 LOCALMATE_UPLOAD_DIR 指定绝对路径，并同步修改 nginx alias
+  upload-dir: ${LOCALMATE_UPLOAD_DIR:frontend/html/static/imgs/}
+  demo:
+    # 演示环境无短信通道：置 true 时验证码直接回显给前端（仅限开发 profile，生产禁止开启）
+    echo-code: false
+  ai:
+    memory:
+      type: redis        # 会话记忆实现：redis（默认，存 Redis，TTL 可配置）| memory（进程内存）
+      ttl-days: 1         # Redis 记忆保留天数（<=0 时回退为 1 天）
+    rate-limit:           # AI 接口限流（IP 维度 + Redis 固定窗口，Redis 异常时自动放行）
+      enabled: true       # 总开关
+      per-minute: 30      # 每 IP 每分钟最大请求数
+    rag:
+      # simple / redis：内存检索＋文件/Redis 快照；pgvector：独立 PostgreSQL 存储与检索
+      store: ${LOCALMATE_RAG_STORE:simple}
+      store-path: data/ai-vector-store.json  # simple 模式快照文件：重启免重复向量化（省 embedding 配额、加快启动）
+                                            # 支持绝对路径；生产 java -jar 启动建议配绝对路径以规避工作目录差异
+      redis-key: ai:vector:snapshot         # redis 模式快照键
+      rebuild: false      # 强制重建；pgvector 默认增量同步，显式置 true 时全部重新向量化
+      pgvector:
+        # 仅 store=pgvector 且有 AI Key 时连接；与 spring.datasource 的业务 MySQL 隔离
+        url: ${LOCALMATE_PG_URL:jdbc:postgresql://localhost:5432/localmate_vector}
+        username: ${LOCALMATE_PG_USERNAME:localmate}
+        password: ${LOCALMATE_PG_PASSWORD:}
+        schema: localmate_ai
